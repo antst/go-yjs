@@ -256,6 +256,7 @@ func generateNewClientID() Number {
 
 // Check if `parent` is a parent of `child`.
 func isParentOf(parent abstractType, child *itemStruct) bool {
+	parent = canonicalType(parent)
 	for child != nil {
 		if child.parent == parent {
 			return true
@@ -586,6 +587,7 @@ func findIndex(a ArrayAny, filter func(e interface{}) bool) Number {
 // `type` does not store any information about the `keyname`.
 // This function finds the correct `keyname` for `type` and throws otherwise.
 func findRootTypeKey(t abstractType) string {
+	t = canonicalType(t)
 	// @ts-ignore _y must be defined, otherwise unexpected case
 	for key, value := range t.getDoc().share {
 		if value == t {

@@ -390,7 +390,7 @@ func (y *YMap) setFreshPrimitiveKnown(trans *Transaction, key string, value inte
 	storage.content.arr = storage.value[:]
 	storage.item = itemStruct{
 		abstractStructBase: abstractStructBase{id: GenID(doc.ClientID, clock), length: 1},
-		parent:             y,
+		parent:             canonicalType(y),
 		parentSub:          key,
 		content:            &storage.content,
 		info:               bit2,

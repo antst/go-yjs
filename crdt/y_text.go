@@ -1691,7 +1691,7 @@ func (y *YText) tryAppendSoleString(trans *Transaction, index Number, text strin
 		y.searchMarker == nil || y.start == nil || y.start.right != nil ||
 		y.start.isDeleted() || !y.start.countable() || y.start.length != y.length || y.start.parentSub != "" ||
 		y.start.redone != nil || y.start.rightOrigin != nil || y.start.id.Client != doc.ClientID ||
-		y.start.parent != y || (y.item != nil && y.item.isDeleted()) {
+		y.start.parent != canonicalType(y) || (y.item != nil && y.item.isDeleted()) {
 		return false
 	}
 	clientStructs, exists := doc.store.clientStructs(doc.ClientID)

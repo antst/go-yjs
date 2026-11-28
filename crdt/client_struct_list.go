@@ -802,7 +802,7 @@ func (l *clientStructList) markPrimitiveMapDeleted(trans *Transaction, parent *Y
 	mark := func(values []abstractStruct) {
 		for _, abstract := range values {
 			item, ok := abstract.(*itemStruct)
-			if !ok || item.isDeleted() || item.parent != parent || item.parentSub == "" || parent.typeMap[item.parentSub] != item {
+			if !ok || item.isDeleted() || item.parent != canonicalType(parent) || item.parentSub == "" || parent.typeMap[item.parentSub] != item {
 				flush()
 				continue
 			}
