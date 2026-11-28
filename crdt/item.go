@@ -851,6 +851,9 @@ func initItemWithLength(item *itemStruct, id ID, left *itemStruct, origin *ID, r
 	if content.isCountable() {
 		info = bit2
 	}
+	if t, ok := parent.(abstractType); ok && t != nil {
+		parent = canonicalType(t)
+	}
 
 	*item = itemStruct{
 		abstractStructBase: abstractStructBase{

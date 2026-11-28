@@ -444,6 +444,7 @@ func writeUpdateMessageFromTransaction(encoder updateEncoder, trans *Transaction
 // If `type.parent` was added in current transaction, `type` technically
 // did not change, it was just added and we should not fire events for `type`.
 func addChangedTypeToTransaction(trans *Transaction, t abstractType, parentSub string) {
+	t = canonicalType(t)
 	// Plain-text rendering is cached only for fragmented YText/YXmlText values.
 	// Every integrated item mutation flows through this boundary, including
 	// remote apply and undo. Invalidate before the unobserved fast return.

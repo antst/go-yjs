@@ -143,6 +143,7 @@ type abstractType interface {
 	setMap(map[string]*itemStruct)
 	setLength(number Number)
 	getSearchMarker() *[]*arraySearchMarker
+	outerType() abstractType
 }
 
 const maxSearchMarker = 80
@@ -236,9 +237,31 @@ type abstractTypeBase struct {
 	eventHandler     *eventHandler // event handlers
 	deepEventHandler *eventHandler // deep event handlers
 	searchMarker     []*arraySearchMarker
+	// outer is the type this base belongs to when that type embeds another
+	// shared type (YXmlText embeds YText, YXmlElement embeds YXmlFragment,
+	// yXMLHook embeds YMap); nil when the base belongs to the type itself.
+	// Methods promoted from the embedded type run with the embedded pointer as
+	// their receiver, but in Yjs these are one object (class YXmlText extends
+	// YText), and an item decoded from the wire already points at the outer
+	// type through its ContentType. Without this, a local insert recorded the
+	// embedded pointer as item.parent, so findRootTypeKey wrote "" as a root
+	// XmlText's name and isParentOf put local edits outside an UndoManager
+	// scoped on the outer type.
+	outer abstractType
 }
 
 func (*abstractTypeBase) isSharedType() {}
+
+func (t *abstractTypeBase) outerType() abstractType { return t.outer }
+
+// canonicalType returns the one identity a shared type has: the outer type for
+// a receiver that is the embedded part of another type, otherwise t itself.
+func canonicalType(t abstractType) abstractType {
+	if outer := t.outerType(); outer != nil {
+		return outer
+	}
+	return t
+}
 
 func asAbstractType(shared SharedType) abstractType {
 	return shared.(abstractType)
@@ -798,6 +821,7 @@ func updateMarkerChanges(searchMarker *[]*arraySearchMarker, index Number, lengt
 // parents (for `.observeDeep` handlers).
 func callTypeObservers(t abstractType, trans *Transaction, event IEventType) {
 	trans.materializeObservableFields()
+	t = canonicalType(t)
 	changedType := t
 	changedParentTypes := trans.changedParentTypes
 
@@ -1108,7 +1132,7 @@ func typeListInsertGenericsAfter(trans *Transaction, parent abstractType, refere
 	if trans.compactState && trans.changedTypes == nil && right == nil && left != nil &&
 		left.right == nil && left.parentSub == "" && !left.isDeleted() && left.countable() &&
 		left.redone == nil && left.rightOrigin == nil && left.id.Client == ownClientID &&
-		left.parent == parent && (parent.getItem() == nil || !parent.getItem().isDeleted()) &&
+		left.parent == canonicalType(parent) && (parent.getItem() == nil || !parent.getItem().isDeleted()) &&
 		!hasTypeObservers(parent) {
 		clientStructs, exists := store.clientStructs(ownClientID)
 		if exists {
@@ -1360,6 +1384,7 @@ type itemWithContentEmbed struct {
 }
 
 func typeMapSet(trans *Transaction, parent abstractType, key string, value interface{}) error {
+	parent = canonicalType(parent)
 	parentMap := parent.getMap()
 	left := parentMap[key]
 	doc := trans.doc

@@ -295,6 +295,7 @@ func (y *YEvent) GetChanges() Object {
 }
 
 func newYEvent(target abstractType, trans *Transaction) *YEvent {
+	target = canonicalType(target)
 	return &YEvent{
 		target:        target,
 		currentTarget: target,

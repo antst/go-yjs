@@ -312,7 +312,9 @@ func (y *YXmlElement) writeType(encoder updateEncoder) {
 // NewYXmlElement creates a Y.XmlElement. Preliminary attributes and observer handlers are both
 // allocated lazily: an element used only as an unobserved tree node needs neither.
 func NewYXmlElement(nodeName string) *YXmlElement {
-	return &YXmlElement{NodeName: nodeName}
+	el := &YXmlElement{NodeName: nodeName}
+	el.outer = el
+	return el
 }
 
 // ---------------------------------------------------------------- from y_xml_event.go
@@ -758,7 +760,7 @@ func newYXmlTreeWalker(root abstractType, f func(abstractType abstractType) bool
 	if f == nil {
 		f = func(abstractType) bool { return true } // yjs default: `f = () => true`
 	}
-	return YXmlTreeWalker{filter: f, root: root, currentNode: root.startItem(), firstCall: true}
+	return YXmlTreeWalker{filter: f, root: canonicalType(root), currentNode: root.startItem(), firstCall: true}
 }
 
 // Next returns the next matching type, or nil when the walk is done — the Go shape of yjs's
@@ -893,6 +895,7 @@ func newYXmlHook(hookName string) *yXMLHook {
 		embeddedYMap: *NewYMap(nil),
 		hookName:     hookName,
 	}
+	h.outer = h
 	return h
 }
 
@@ -1082,5 +1085,6 @@ func NewYXmlText() *YXmlText {
 	// ENABLED; disabled on formatting via ContentFormat.Integrate). NewYXmlText builds
 	// the embedded YText directly (not via NewYText), so mirror the init here.
 	text.searchMarker = []*arraySearchMarker{}
+	text.outer = text
 	return text
 }
